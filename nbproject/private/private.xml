@@ -3,13 +3,12 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/C:/Users/Shadrack/Projects/CodvedaTechnologies/Basic/Library-Management-System/src/library/management/system/dao/TransactionDAO.java</file>
-            <file>file:/C:/Users/Shadrack/Projects/CodvedaTechnologies/Basic/Library-Management-System/src/library/management/system/model/User.java</file>
+            <file>file:/C:/Users/Shadrack/Projects/CodvedaTechnologies/Basic/Library-Management-System/src/library/management/system/LibraryManagementSystem.java</file>
             <file>file:/C:/Users/Shadrack/Projects/CodvedaTechnologies/Basic/Library-Management-System/src/library/management/system/dao/BookDAO.java</file>
             <file>file:/C:/Users/Shadrack/Projects/CodvedaTechnologies/Basic/Library-Management-System/src/library/management/system/dao/UserDAO.java</file>
-            <file>file:/C:/Users/Shadrack/Projects/CodvedaTechnologies/Basic/Library-Management-System/src/library/management/system/DBConnection.java</file>
-            <file>file:/C:/Users/Shadrack/Projects/CodvedaTechnologies/Basic/Library-Management-System/src/library/management/system/LibraryManagementSystem.java</file>
+            <file>file:/C:/Users/Shadrack/Projects/CodvedaTechnologies/Basic/Library-Management-System/src/library/management/system/model/User.java</file>
             <file>file:/C:/Users/Shadrack/Projects/CodvedaTechnologies/Basic/Library-Management-System/src/library/management/system/model/Book.java</file>
+            <file>file:/C:/Users/Shadrack/Projects/CodvedaTechnologies/Basic/Library-Management-System/src/library/management/system/dao/TransactionDAO.java</file>
         </group>
     </open-files>
 </project-private>

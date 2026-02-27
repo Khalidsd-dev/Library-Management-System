@@ -13,13 +13,16 @@ import java.sql.*;
  */
 public class TransactionDAO {
     
-    public void borrowBook(int userId, int bookId) {
+    
 
-        String check = "SELECT available_copies FROM Books WHERE book_id = ?";
+    // borrow Books only if we have copies available 
+    public void borrowBook(int userId, int bookId) {
+      
+        String check = "SELECT * FROM Books WHERE book_id = ?";
         String insert = "INSERT INTO Transactions (borrow_date, status, user_id, book_id) VALUES (CURDATE(), 'BORROWED', ?, ?)";
         String update = "UPDATE Books SET available_copies = available_copies - 1 WHERE book_id = ?";
 
-        try (Connection conn = DBConnection.getConnection()) {
+        try (Connection conn = DBConnection.getConnection()){
 
             conn.setAutoCommit(false);
 
@@ -29,7 +32,11 @@ public class TransactionDAO {
 
             if (rs.next() && rs.getInt("available_copies") > 0) {
 
-                PreparedStatement insertStmt = conn.prepareStatement(insert);
+                // Get totalCopies from DB
+                int available = rs.getInt("available_copies");
+                
+                if(available > 0) {
+                    PreparedStatement insertStmt = conn.prepareStatement(insert);
                 insertStmt.setInt(1, userId);
                 insertStmt.setInt(2, bookId);
                 insertStmt.executeUpdate();
@@ -37,28 +44,55 @@ public class TransactionDAO {
                 PreparedStatement updateStmt = conn.prepareStatement(update);
                 updateStmt.setInt(1, bookId);
                 updateStmt.executeUpdate();
+                
+                
 
                 conn.commit();
                 System.out.println("Book borrowed successfully!");
+                System.out.println("Remaining copies: " + (available - 1));
 
+
+                }
+                
             } else {
                 conn.rollback();
-                System.out.println("Book not available.");
+                System.out.println("No copies available!");
             }
+            
+           
 
         } catch (Exception e) {
             e.printStackTrace();
         }
+        
     }
 
-    public void returnBook(int transactionId, int bookId) {
+    // Return book only if they where borrowed
+  public void returnBook(int userId, int bookId) {
 
-        String updateTransaction = "UPDATE Transactions SET return_date = CURDATE(), status = 'RETURNED' WHERE transaction_id = ?";
-        String updateBook = "UPDATE Books SET available_copies = available_copies + 1 WHERE book_id = ?";
+    String findTransaction = 
+        "SELECT transaction_id FROM Transactions " +
+        "WHERE user_id = ? AND book_id = ? AND status = 'BORROWED' LIMIT 1";
 
-        try (Connection conn = DBConnection.getConnection()) {
+    String updateTransaction = 
+        "UPDATE Transactions SET return_date = CURDATE(), status = 'RETURNED' WHERE transaction_id = ?";
 
-            conn.setAutoCommit(false);
+    String updateBook = 
+        "UPDATE Books SET available_copies = available_copies + 1 WHERE book_id = ?";
+
+    try (Connection conn = DBConnection.getConnection()) {
+
+        conn.setAutoCommit(false);
+
+        PreparedStatement findStmt = conn.prepareStatement(findTransaction);
+        findStmt.setInt(1, userId);
+        findStmt.setInt(2, bookId);
+
+        ResultSet rs = findStmt.executeQuery();
+
+        if (rs.next()) {
+
+            int transactionId = rs.getInt("transaction_id");
 
             PreparedStatement stmt1 = conn.prepareStatement(updateTransaction);
             stmt1.setInt(1, transactionId);
@@ -71,8 +105,13 @@ public class TransactionDAO {
             conn.commit();
             System.out.println("Book returned successfully!");
 
-        } catch (Exception e) {
-            e.printStackTrace();
+        } else {
+            conn.rollback();
+            System.out.println("No active borrowed record found.");
         }
+
+    } catch (Exception e) {
+        e.printStackTrace();
     }
+}
 }
